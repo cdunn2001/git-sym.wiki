@@ -1,7 +1,7 @@
 ## Best examples
 * <https://github.com/cdunn2001/git-sym-test/wiki/Examples>
 
-We strongly recommend that you clone that and try those examples.
+We strongly recommend that you install **git-sym**, clone **git-sym-test**, and try those examples.
 
 ## Running
 But to get started, you can test it right here. The `links` directory has some examples.
