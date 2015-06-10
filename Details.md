@@ -1,27 +1,6 @@
-## Running
-You can test it right here. The `links` directory has some examples.
-```
-$ ls -l links/foo
-lrwxr-xr-x  1 cdunn2001  staff  15 Jun 10 09:44 links/foo -> ../.git_sym/foo
-```
-For this example, a file called `foo` needs to exist in your home directory,
-because that is where our makefile looks for it:
-```
-$ cat git_sym.makefile
-foo:
-	cp -f ~/foo $@
+The [**git-sym-test** examples](https://github.com/cdunn2001/git-sym-test/wiki/Examples) explain this much better, but here it is in English.
 
-$ touch ~/foo
-```
-Then, just run `git-sym update`:
-```
-git-sym update links/foo
-# or
-# python git_sym.py update links/foo
-cat links/foo
-```
-
-## How it works
+## How to use it
 * Instead of a large file, create a symlink to `.git_sym/unique_filename`.
 ```
 ln -sf .git_sym/unique_filename my_filename
@@ -56,8 +35,8 @@ git-sym show
 **git-sym** will choose unique filenames based on checksums. But `git-sym add` is strictly for convenience.
 You are free to use your own filenames. Anything symlinked via `GIT_ROOT/.git_sym` will be update-able.
 
-Next, you might want to make those files available to other.
-You can then move those files out of GIT_SYM_CACHE_DIR and into Amazon S3, or an ftp site, or wherever.
+Next, you might want to make those files available to other developers.
+You can move those files out of GIT_SYM_CACHE_DIR and into Amazon S3, or an ftp site, or wherever.
 Just add rules to your `git_sym.makefile`.
 
 ## Other useful commands
@@ -67,18 +46,17 @@ git-sym missing -h
 git-sym -h
 ```
 
-# Details
 ## Typical usage
-You will store relative symlinks in your repo. They will point to a unique filename inside `ROOT/.git_sym/`, where ROOT is `../../` etc.
+You will store relative symlinks in your repo. They will point to a unique filename inside `GIT_ROOT/.git_sym/`, where GIT_ROOT is a relative path, e.g. `../../`
 
-`git-sym update` will search your repo for symlinks (unless you specify them on the command-line). For each, it will execute `ROOT/git_sym.makefile` in your `GIT_SYM_CACHE_DIR` (`~/git_sym_cache` by default). The makefile targets will be the basenames of the symlinks.
+`git-sym update` will search your repo for committed symlinks (unless you specify them on the command-line). For each, it will execute `make -f GIT_ROOT/git_sym.makefile <target>` in your `GIT_SYM_CACHE_DIR` (`~/git_sym_cache` by default). The makefile targets will be the basenames of the symlinked destinations.
 
-If all those files are properly retrieved, then symlinks will be created with the same filenames inside `.git/git_sym`. `ROOT/.git_sym` will point at that. And all other symlinks will point *thru* `ROOT/.git_sym`. Thus, there are three (3) levels of indirection.
+If all those files are properly retrieved, then symlinks will be created with the same filenames inside `.git/git_sym`. `GIT_ROOT/.git_sym` will point at that. And all other symlinks will point *thru* `GIT_ROOT/.git_sym`. Thus, there are three (3) levels of indirection.
 
 ## Makefile
-Someday, we will offer a plugin architecture. But for now, using a makefile is really very simple. Just create a rule for each unique filename. (You *are* using unique filenames, right?) You can run `wget`, `curl`, `ftp`, `rcp`, `rsync`, `aws-s3-get`, or whatever you want. The retrieval mechanism is decoupled from caching.
+Someday, we will offer a plugin architecture. But for now, using a GNU makefile is really very simple. Just create a rule for each unique filename. (You *are* using unique filenames, right?) You can run `wget`, `curl`, `ftp`, `rcp`, `rsync`, `aws-s3-get`, or whatever you want. The retrieval mechanism is decoupled from caching.
 
-You should try to ensure that you have a rule for every current symlink. Old rules for symlinks no longer in your repo are fine; they are simply ignored.
+You should provide a rule for every current symlink. Old rules for symlinks no longer in your repo are fine; they are simply ignored.
 
 To test your rules:
 ```
