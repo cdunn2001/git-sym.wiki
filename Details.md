@@ -41,8 +41,8 @@ Just add rules to your `git_sym.makefile`.
 
 ## Other useful commands
 ```
-git-sym show -h
-git-sym missing -h
+git-sym show
+git-sym missing
 git-sym -h
 ```
 
