@@ -68,7 +68,8 @@ git-sym missing
 
 ## Other notes
 ### Cache
-**git-sym** sets the mode to read-only for the cached files. These files should never change. You might want to name them after their own checksums. `git-sym add` can help you with that.
+**git-sym** sets the mode to read-only for the cached files. These files should never change. You might want to name them after their own checksums. `git-sym add` can [help you with that](https://github.com/cdunn2001/git-sym-test/wiki/Examples).
+
 ### Submodules
 If your module can be used as a *submodule*, we cannot point at `.git/git_sym/` directly because for submodules `.git/` is not inside the tree. (The relative symlinks are constant, so they need to work no matter where `.git/` sits.) That is why we have *three* levels of indirection, in case your were wondering. (This is also why **git-annex** *fails* for submodules.)
 
@@ -78,27 +79,33 @@ For submodule support, you will also need this:
 ```
 git config --global alias.gsexec '!exec '
 ```
-We use that to learn the actual location of the `.git/` directory. If it fails, we try current directory, and if `.git` is not a directory there, we attempt to find it in `../.git/modules/REPO`, where REPO is the root directory. (This can fail in many ways. The alias never fails.)
+We use that to learn the actual location of the `.git/` directory. (Alternatives can fail in many ways. The alias never fails.)
 
 Again, we expect you to forget that, so we add that alias to your local repo for you. Believe us: It's a Good Thing.
 
 ### git-sym-test
-This module provides a way to test **git-sym**. It is not required.
+[This module](https://github.com/cdunn2001/git-sym-test) provides a way to test **git-sym**. It is not required.
 However, it is listed as a git-submodule here for conveniently
 testing submodule support.
 ```
 git submodule update --init
+make -C git-sym-test
 ```
 
 ### .gitignore
 Since the intermediate symlink is also in the repo, but points to a changing target, it needs to be listed in `.gitignore`. (That anticipates both accidental `git add` and `git clean`.) We expect you to forget that important rule, so **git-sym** will detect its absence and add it to `.git/info/exclude` instead. No worries.
+```
+$ cat .git/info/exclude
+/.git_sym
+```
+
+If you accidentally add it anyway, no problem. We over-write it on each invocation. If you accidentally, delete it (e.g. `git clean -xdf`), run any **git-sym** command to re-create it.
 
 ### Complicated symlinks?
 We require a flat directory structure within `.git/git_sym`. If you need more files than your filesystem
 can handle, you're Doing It Wrong. Git will slow down anyway.
 
-However, we support symlinked *directories*, which can then be an entire tree in GIT_SYM_CACHE_DIR. That should
-satisfy all reasonable use-cases.
+However, we support symlinked *directories*, which can then be an entire tree in GIT_SYM_CACHE_DIR. That should satisfy all reasonable use-cases.
 
 # TODO
 * git-sym fix -- also fix broken links from moved cache, and missing links in GIT_SYM_DIR
