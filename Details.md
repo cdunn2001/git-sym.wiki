@@ -1,11 +1,11 @@
 The [**git-sym-test** examples](https://github.com/cdunn2001/git-sym-test/wiki/Examples) explain this much better, but here it is in English.
 
 ## How to use it
-* Instead of a large file, create a symlink to `.git_sym/unique_filename`.
+* Instead of a large file, create a symlink to `.git-sym/unique_filename`.
 ```
-ln -sf .git_sym/unique_filename my_filename
+ln -sf .git-sym/unique_filename my_filename
 ```
-* Add a rule to `git_sym.makefile` which can retrieve `unique_filename`.
+* Add a rule to `git-sym.makefile` which can retrieve `unique_filename`.
 ```
 unique_filename:
 	wget http://mysite.com/unique_filename
@@ -14,30 +14,17 @@ unique_filename:
 ```
 git-sym update
 ```
-
-## Breaking the link
-To break it, remove the file from the cache and from its
-origin.
-```
-rm -f ~/git_sym_cache/foo ~/foo .git_sym
-```
-Then, this should fail:
-```
-git-sym update
-```
-
 ## Adding your own large-files.
 ```
 git-sym add large1 large2 large3
 git commit -m 'adding links'
 git-sym show
 ```
-**git-sym** will choose unique filenames based on checksums. But `git-sym add` is strictly for convenience.
-You are free to use your own filenames. Anything symlinked via `GIT_ROOT/.git_sym` will be update-able.
+**git-sym** will choose unique filenames based on checksums. But `git-sym add` is strictly for convenience. You are free to use your own filenames. Anything symlinked via `GIT_ROOT/.git-sym` will be update-able.
 
 Next, you might want to make those files available to other developers.
 You can move those files out of GIT_SYM_CACHE_DIR and into Amazon S3, or an ftp site, or wherever.
-Just add rules to your `git_sym.makefile`.
+Just add rules to your `git-sym.makefile`.
 
 ## Other useful commands
 ```
@@ -47,11 +34,11 @@ git-sym -h
 ```
 
 ## Typical usage
-You will store relative symlinks in your repo. They will point to a unique filename inside `GIT_ROOT/.git_sym/`, where GIT_ROOT is a relative path, e.g. `../../`
+You will store relative symlinks in your repo. They will point to a unique filename inside `GIT_ROOT/.git-sym/`, where GIT_ROOT is a relative path, e.g. `../../`
 
-`git-sym update` will search your repo for committed symlinks (unless you specify them on the command-line). For each, it will execute `make -f GIT_ROOT/git_sym.makefile <target>` in your `GIT_SYM_CACHE_DIR` (`~/git_sym_cache` by default). The makefile targets will be the basenames of the symlinked destinations.
+`git-sym update` will search your repo for committed symlinks (unless you specify them on the command-line). For each, it will execute `make -f GIT_ROOT/git-sym.makefile <target>` in your `GIT_SYM_CACHE_DIR` (`~/git-sym-cache` by default). The makefile targets will be the basenames of the symlinked destinations.
 
-If all those files are properly retrieved, then symlinks will be created with the same filenames inside `.git/git_sym`. `GIT_ROOT/.git_sym` will point at that. And all other symlinks will point *thru* `GIT_ROOT/.git_sym`. Thus, there are three (3) levels of indirection.
+If all those files are properly retrieved, then symlinks will be created with the same filenames inside `.git/git-sym/links`. `GIT_ROOT/.git-sym` will point at that. And all other symlinks will point *thru* `GIT_ROOT/.git-sym`. Thus, there are three (3) levels of indirection.
 
 ## Makefile
 Someday, we will offer a plugin architecture. But for now, using a GNU makefile is really very simple. Just create a rule for each unique filename. (You *are* using unique filenames, right?) You can run `wget`, `curl`, `ftp`, `rcp`, `rsync`, `aws-s3-get`, or whatever you want. The retrieval mechanism is decoupled from caching.
@@ -71,9 +58,9 @@ git-sym missing
 **git-sym** sets the mode to read-only for the cached files. These files should never change. You might want to name them after their own checksums. `git-sym add` can [help you with that](https://github.com/cdunn2001/git-sym-test/wiki/Examples).
 
 ### Submodules
-If your module can be used as a *submodule*, we cannot point at `.git/git_sym/` directly because for submodules `.git/` is not inside the tree. (The relative symlinks are constant, so they need to work no matter where `.git/` sits.) That is why we have *three* levels of indirection, in case you were wondering. (This is also why **git-annex** *fails* for submodules.)
+If your module can be used as a *submodule*, we cannot point at `.git/git-sym/` directly because for submodules `.git/` is not inside the tree. (The relative symlinks are constant, so they need to work no matter where `.git/` sits.) That is why we have *three* levels of indirection, in case you were wondering. (This is also why **git-annex** *fails* for submodules.)
 
-This is also why we write `GIT_ROOT/.git_sym`; it might be a different directory than `.git`.
+This is also why we write `GIT_ROOT/.git-sym`; it might be a different directory than `.git`.
 
 For submodule support, you will also need this:
 ```
@@ -101,7 +88,7 @@ $ cat .git/info/exclude
 If you accidentally add it anyway, no problem. We over-write it on each invocation, as necessary. If you accidentally delete it (e.g. `git clean -xdf`), you can run any **git-sym** command to re-create it.
 
 ### Complicated symlinks?
-We require a flat directory structure within `.git/git_sym`. If you need more files than your filesystem
+We require a flat directory structure within `.git/git-sym`. If you need more files than your filesystem
 can handle, you're Doing It Wrong. Git will slow down anyway.
 
 However, we support symlinked *directories*, which can then be an entire tree in GIT_SYM_CACHE_DIR. Your makefile rule can even download a tarball and extract it. That should satisfy all reasonable use-cases.
