@@ -22,7 +22,7 @@ Some of the tools listed above provide a lot of out-of-the-box caching functiona
 ## Features
 These are features which **git-sym** shares in common with **git-fat** (which we also like for some use-cases). *Differences are in italics.*
 * Clones of the source repository are small and fast because no binaries are transferred, yet fully functional with complete metadata and incremental retrieval (git clone --depth has limited granularity and couples metadata to content).
-* git-bisect works properly even when versions of the binary files change over time, *as long as they have been cached already*.
+* git-bisect works properly even when versions of the binary files change over time. *(We recommend installing a git-sym-post-checkout-hook, in case the resources have not been cached already.)*
 * selective control of which large files to pull into the local store
 * Local fat object stores can be shared between multiple clones, even by different users.
 * can easily support fat object stores distributed across multiple hosts, *and potentially anywhere in the world*
