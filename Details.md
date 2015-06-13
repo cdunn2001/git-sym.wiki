@@ -2,20 +2,20 @@ The [**git-sym-test** examples](https://github.com/cdunn2001/git-sym-test/wiki/E
 
 ## How to use it
 * Instead of a large file, create a symlink to `.git-sym/unique_filename`.
-```
+```sh
 ln -sf .git-sym/unique_filename my_filename
 ```
 * Add a rule to `git-sym.makefile` which can retrieve `unique_filename`.
-```
+```sh
 unique_filename:
 	wget http://mysite.com/unique_filename
 ```
 * Then, `git-sym update` will automatically retrieve the file and fill in the symbolic links.
-```
+```sh
 git-sym update
 ```
 ## Adding your own large-files.
-```
+```sh
 git-sym add large1 large2 large3
 git commit -m 'adding links'
 git-sym show
@@ -27,7 +27,7 @@ You can move those files out of GIT_SYM_CACHE_DIR and into Amazon S3, or an ftp 
 Just add rules to your `git-sym.makefile`.
 
 ## Other useful commands
-```
+```sh
 git-sym show
 git-sym missing
 git-sym -h
@@ -46,11 +46,18 @@ Someday, we will offer a plugin architecture. But for now, using a GNU makefile 
 You should provide a rule for every current symlink. Old rules for symlinks no longer in your repo are fine; they are simply ignored.
 
 To test your rules:
-```
+```sh
 export GIT_SYM_CACHE_DIR=~/mytest
 git-sym missing # should report something
 git-sym update
 git-sym missing
+```
+
+## GIT_SYM_CACHE_DIR
+The default cache directory is `.git/git-sym-local/cache`.
+To share a cache with other repos and users:
+```sh
+export GIT_SYM_CACHE_DIR=~/git-sym-cache
 ```
 
 ## Other notes
@@ -73,16 +80,16 @@ We expect you to forget that, so we add that alias to your local repo for you. B
 ### git-sym-test
 [This module](https://github.com/cdunn2001/git-sym-test) provides a way to test **git-sym**. It is not required.
 However, it is listed as a git-submodule here for testing submodule support conveniently.
-```
+```sh
 git submodule update --init
 make -C git-sym-test
 ```
 
 ### .gitignore
 Since the intermediate symlink is also in the repo, but points to a changing target, it needs to be listed in `.gitignore`. (That anticipates both accidental `git add` and deletion.) Again, we expect you to forget that important rule, so **git-sym** will detect its absence and add it to `.git/info/exclude` instead. No worries.
-```
-$ cat .git/info/exclude
-/.git_sym
+```sh
+cat .git/info/exclude
+## /.git_sym
 ```
 
 If you accidentally add it anyway, no problem. We over-write it on each invocation, as necessary. If you accidentally delete it (e.g. `git clean -xdf`), you can run any **git-sym** command to re-create it.
