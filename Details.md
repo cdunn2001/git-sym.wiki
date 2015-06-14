@@ -16,11 +16,11 @@ git-sym update
 ```
 ## Adding your own large-files.
 ```sh
-git-sym add large1 large2 large3
+git-sym link --add large1 large2 large3
 git commit -m 'adding links'
 git-sym show
 ```
-**git-sym** will choose unique filenames based on checksums. But `git-sym add` is strictly for convenience. You are free to use your own filenames. Anything symlinked via `GIT_ROOT/.git-sym` will be update-able.
+**git-sym** will choose unique filenames based on checksums. But `git-sym link` is strictly for convenience. You are free to use your own filenames. Anything symlinked via `GIT_ROOT/.git-sym` will be update-able.
 
 Next, you might want to make those files available to other developers.
 You can move those files out of GIT_SYM_CACHE_DIR and into Amazon S3, or an ftp site, or wherever.
@@ -62,7 +62,7 @@ export GIT_SYM_CACHE_DIR=~/git-sym-cache
 
 ## Other notes
 ### Cache
-**git-sym** sets the mode to read-only for the cached files. These files should never change. You might want to name them after their own checksums. `git-sym add` can [help you with that](https://github.com/cdunn2001/git-sym-test/wiki/Examples).
+**git-sym** sets the mode to read-only for the cached files. These files should never change. You might want to name them after their own checksums. `git-sym link` can [help you with that](https://github.com/cdunn2001/git-sym-test/wiki/Examples).
 
 ### Submodules
 If your module can be used as a *submodule*, we cannot point at `.git/git-sym/` directly because for submodules `.git/` is not inside the tree. (The relative symlinks are constant, so they need to work no matter where `.git/` sits.) That is why we have *three* levels of indirection, in case you were wondering. (This is also why **git-annex** *fails* for submodules.)
@@ -86,7 +86,7 @@ make -C git-sym-test
 ```
 
 ### .gitignore
-Since the intermediate symlink is also in the repo, but points to a changing target, it needs to be listed in `.gitignore`. (That anticipates both accidental `git add` and deletion.) Again, we expect you to forget that important rule, so **git-sym** will detect its absence and add it to `.git/info/exclude` instead. No worries.
+Since the intermediate symlink is also in the repo, but points to a changing target, it needs to be listed in `.gitignore`. (That anticipates both accidental `git link` and deletion.) Again, we expect you to forget that important rule, so **git-sym** will detect its absence and add it to `.git/info/exclude` instead. No worries.
 ```sh
 cat .git/info/exclude
 ## /.git_sym

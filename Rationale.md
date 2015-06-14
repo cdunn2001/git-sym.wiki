@@ -57,7 +57,7 @@ git-sym update
 ```
 ### For repo owners
 ```
-git-sym add my_big_file.gif
+git-sym link --add my_big_file.gif
 git commit -m 'git-sym added'
 ls -l my_big_file.gif
 ```
