@@ -26,7 +26,7 @@ These are features which **git-sym** shares in common with **git-fat** (which we
 * selective control of which large files to pull into the local store
 * Local fat object stores can be shared between multiple clones, even by different users.
 * can easily support fat object stores distributed across multiple hosts, *and potentially anywhere in the world*
-* depends only on stock Python and rsync
+* depends only on stock Python and simple UNIX commands
 
 This feature of **git-fat** is *not* yet in **git-sym**. (It depends on `.gitattributes`. We are looking into that.)
 * **git-fat** supports the same workflow for large binaries and traditionally versioned files, but internally manages the "fat" files separately.
